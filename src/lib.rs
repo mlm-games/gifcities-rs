@@ -143,10 +143,7 @@ impl GifCities {
         self.search_with_parameters(&Parameters::new(query)).await
     }
 
-    pub async fn search_with_parameters(
-        &self,
-        parameters: &Parameters,
-    ) -> Result<Vec<Gif>, Error> {
+    pub async fn search_with_parameters(&self, parameters: &Parameters) -> Result<Vec<Gif>, Error> {
         let url = self.search_url(parameters);
         tracing::debug!("fetching {url}");
         let body = self.client.get(url).send().await?.text().await?;
@@ -162,7 +159,10 @@ fn attribute(tag: &str, name: &str) -> Option<u32> {
 }
 
 fn quoted(html: &str, from: usize) -> &str {
-    let end = html[from..].find('"').map(|end| from + end).unwrap_or(html.len());
+    let end = html[from..]
+        .find('"')
+        .map(|end| from + end)
+        .unwrap_or(html.len());
     &html[from..end]
 }
 
@@ -219,7 +219,9 @@ mod tests {
         assert_eq!((gifs[0].width, gifs[0].height), (45, 52));
         assert_eq!(
             gifs[0].source_page.as_deref(),
-            Some("https://web.archive.org/web/20090803134443/http://geocities.com/HotSprings/Spa/5856/eddie.html")
+            Some(
+                "https://web.archive.org/web/20090803134443/http://geocities.com/HotSprings/Spa/5856/eddie.html"
+            )
         );
         assert_eq!((gifs[1].width, gifs[1].height), (88, 31));
     }
