@@ -10,12 +10,12 @@ use gifcities::GifCities;
 async fn main() {
     let gifs = GifCities::new().search("dragon").await.unwrap();
     for gif in gifs {
-        println!("{} ({}x{})", gif.url, gif.width, gif.height);
+        println!("{} ({}x{})", gif.blob_url(), gif.width, gif.height);
     }
 }
 ```
 
-GifCities has no JSON API, so the crate reads its HTML search page
-(`/search?q=...`) and extracts each GIF's blob URL, dimensions and the archived
-GeoCities page it came from. `Parameters` exposes the site's pagination,
-ranking flavor, NSFW level and size filters.
+The client calls `https://gifcities.archive.org/api/v1/gifsearch?q=`, which
+needs no key and returns a JSON array of matches. Each `Gif` carries the
+Wayback capture path (`wayback_url()`), the archived page it appeared on, the
+surrounding text, the blob checksum (`blob_url()`), dimensions and weight.
