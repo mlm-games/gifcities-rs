@@ -1,21 +1,21 @@
-# klipy-rs
+# gifcities
 
-A Rust client for the [KLIPY](https://docs.klipy.com) GIF and sticker API,
-modelled on the `tenor` crate.
+A Rust client for [GifCities](https://gifcities.org), the Internet Archive's
+search over archived GeoCities GIFs.
 
 ```rust
-use klipy_rs::Klipy;
+use gifcities::GifCities;
 
 #[tokio::main]
 async fn main() {
-    let klipy = Klipy::new(std::env::var("KLIPY_APP_KEY").unwrap());
-    let response = klipy.gifs_search("rust").await.unwrap();
-    for item in response.data.data {
-        println!("{}: {}", item.title, item.file.hd.gif.unwrap().url);
+    let gifs = GifCities::new().search("dragon").await.unwrap();
+    for gif in gifs {
+        println!("{} ({}x{})", gif.url, gif.width, gif.height);
     }
 }
 ```
 
-Endpoints: `gifs/` and `stickers/` `search`, `trending` and `categories`,
-with the shared `Parameters` for pagination, locale, content filtering and
-format filtering.
+GifCities has no JSON API, so the crate reads its HTML search page
+(`/search?q=...`) and extracts each GIF's blob URL, dimensions and the archived
+GeoCities page it came from. `Parameters` exposes the site's pagination,
+ranking flavor, NSFW level and size filters.
